@@ -49,15 +49,21 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'cmake;3.22.1' 'ndk;27.2.12479018'
+        run: |
+          sdkmanager 'platforms;android-35' \
+            'build-tools;35.0.0' \
+            'cmake;3.22.1' \
+            'ndk;27.2.12479018'
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@1.88.0
+        uses: dtolnay/rust-toolchain@1.89.0
         with:
           targets: aarch64-linux-android
 
       - name: Install patchelf
-        run: sudo apt-get update && sudo apt-get install -y patchelf
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patchelf
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -70,11 +76,19 @@ jobs:
 
       - name: Build APK and verify contents
         working-directory: source
-        run: gradle :app:verifyDebugApkContents --no-daemon --stacktrace -PfalconAbis=arm64-v8a
+        run: |
+          gradle :app:verifyDebugApkContents \
+            --no-daemon \
+            --stacktrace \
+            -PfalconAbis=arm64-v8a
 
       - name: Run unit tests
         working-directory: source
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace -PfalconAbis=arm64-v8a
+        run: |
+          gradle :app:testDebugUnitTest \
+            --no-daemon \
+            --stacktrace \
+            -PfalconAbis=arm64-v8a
 
       - name: Create APK checksum
         working-directory: source
