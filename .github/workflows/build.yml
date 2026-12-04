@@ -28,9 +28,11 @@ jobs:
           test -f Falcon-01.zip
           mkdir -p source
           unzip -q Falcon-01.zip -d source
+
           test -f source/settings.gradle.kts
           test -f source/app/build.gradle.kts
           test -f source/tools/fetch_libbox.sh
+
           echo "Falcon source extracted successfully"
 
       - name: Set up Go
@@ -56,9 +58,15 @@ jobs:
             'ndk;27.2.12479018'
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@1.89.0
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
+
+      - name: Verify Rust toolchain
+        run: |
+          rustc --version
+          cargo --version
+          rustup target list --installed
 
       - name: Install patchelf
         run: |
